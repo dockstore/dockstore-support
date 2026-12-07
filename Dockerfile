@@ -28,6 +28,17 @@ RUN apt-get update \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' curl)" ge 7.81.0-1ubuntu1.29 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libcurl4)" ge 7.81.0-1ubuntu1.29
 
+# Explicitly upgrade perl-base and verify it is at least the version fixing
+# CVE-2026-57433, CVE-2026-13221 and CVE-2026-12087 (SEAB-7820). libsocket-perl is
+# not installed in this image; the affected Socket module is the one inside perl-base.
+# As above, this fails the build loudly instead of silently shipping a vulnerable
+# perl-base from a cached/older archive.
+RUN apt-get update \
+    && apt-get install -y --only-upgrade perl-base \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' perl-base)" ge 5.34.0-3ubuntu1.8
+
 # Install aws cli so dockstore-deploy can use the aws cli to upload files to S3
 RUN curl -s "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
 RUN unzip -q /tmp/awscliv2.zip -d /tmp
