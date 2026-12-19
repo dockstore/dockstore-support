@@ -14,6 +14,7 @@ class AIModelPromptBuilderTest {
         Prompt prompt = Prompt.builder().build();
         assertEquals(0.0, prompt.temperature());
         assertEquals(100, prompt.outputTokens());
+        assertTrue(prompt.thinking());
         assertTrue(prompt.systemContent().isEmpty());
         assertTrue(prompt.userContent().isEmpty());
     }

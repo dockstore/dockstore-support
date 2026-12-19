@@ -54,6 +54,27 @@ class BedrockClaudeModelTest {
     }
 
     @Test
+    void haiku55RequestCanDisableThinking() {
+        JsonObject request = request(ClaudeModelType.CLAUDE_5_5_HAIKU, Prompt.builder().text("hi").outputTokens(5).thinking(false).build());
+        assertEquals("disabled", request.getAsJsonObject("thinking").get("type").getAsString());
+        assertEquals("low", request.getAsJsonObject("output_config").get("effort").getAsString());
+        assertEquals(5, request.get("max_tokens").getAsInt());
+    }
+
+    @Test
+    void haiku55RejectsHighestEffortsWhenThinkingIsDisabled() {
+        Prompt prompt = Prompt.builder().text("hi").thinking(false).effort(Prompt.Effort.XHIGH).build();
+        BedrockClaudeModel model = model(ClaudeModelType.CLAUDE_5_5_HAIKU);
+        assertThrows(IllegalArgumentException.class, () -> model.createNativeClaudeRequest(prompt));
+    }
+
+    @Test
+    void olderModelIgnoresDisabledThinking() {
+        JsonObject request = request(ClaudeModelType.CLAUDE_4_5_HAIKU, Prompt.builder().text("hi").thinking(false).build());
+        assertFalse(request.has("thinking"));
+    }
+
+    @Test
     void responseTextSkipsThinkingBlocks() {
         Response response = response(ClaudeModelType.CLAUDE_5_5_HAIKU, """
             {"content": [{"type": "thinking", "thinking": "", "signature": "abc"}, {"type": "text", "text": "yes"}],

@@ -85,8 +85,9 @@ public interface AIModel {
      * @param temperature sampling temperature controlling output randomness; 0.0 produces deterministic output; ignored by models that do not support it
      * @param outputTokens maximum number of tokens the model may generate in the text of its response; models that think are given additional room to do so
      * @param effort how hard the model should work on its response, or null to use the model's default; ignored by models that do not support it
+     * @param thinking whether the model may think before it responds; ignored by models that do not think
      */
-    record Prompt(List<Prompt.Content> systemContent, List<Prompt.Content> userContent, double temperature, int outputTokens, Effort effort) {
+    record Prompt(List<Prompt.Content> systemContent, List<Prompt.Content> userContent, double temperature, int outputTokens, Effort effort, boolean thinking) {
 
         /**
          * How hard a model should work on its response.
@@ -117,6 +118,7 @@ public interface AIModel {
             private double temperature = 0.0;
             private int outputTokens = DEFAULT_OUTPUT_TOKENS;
             private Effort effort = null;
+            private boolean thinking = true;
             private Mode mode = Mode.USER;
 
             /**
@@ -195,11 +197,23 @@ public interface AIModel {
             }
 
             /**
+             * Sets whether the model may think before it responds, which is the default.
+             * When thinking is disabled, the model is not given additional room in which to think.
+             * Models that do not think ignore it.
+             * @param thinking true to allow thinking, false to disable it
+             * @return this builder
+             */
+            public Builder thinking(boolean thinking) {
+                this.thinking = thinking;
+                return this;
+            }
+
+            /**
              * Builds and returns the {@link Prompt}.
              * @return a new Prompt with the configured content and parameters
              */
             public Prompt build() {
-                return new Prompt(systemContent, userContent, temperature, outputTokens, effort);
+                return new Prompt(systemContent, userContent, temperature, outputTokens, effort, thinking);
             }
         }
 
