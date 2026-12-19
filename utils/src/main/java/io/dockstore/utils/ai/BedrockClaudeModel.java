@@ -76,16 +76,16 @@ public class BedrockClaudeModel extends BaseAIModel {
         List<ClaudeRequest.Content> systemContent = toClaudeContent(prompt.systemContent());
         List<ClaudeRequest.Content> userContent = toClaudeContent(prompt.userContent());
         final boolean canThink = modelType.usesAdaptiveThinking();
-        final boolean thinks = canThink && prompt.thinking();
+        final boolean shouldThink = canThink && prompt.thinking();
         final Prompt.Effort effort = prompt.effort() != null ? prompt.effort() : modelType.getDefaultEffort();
-        if (canThink && !thinks && effort.compareTo(Prompt.Effort.HIGH) > 0) {
+        if (canThink && !shouldThink && effort.compareTo(Prompt.Effort.HIGH) > 0) {
             throw new IllegalArgumentException("Model %s does not support effort %s when thinking is disabled".formatted(getModelName(), effort));
         }
         ClaudeRequest claudeRequest = new ClaudeRequest(
             ANTHROPIC_API_VERSION,
-            thinks ? prompt.outputTokens() + THINKING_OUTPUT_TOKENS : prompt.outputTokens(),
+            shouldThink ? prompt.outputTokens() + THINKING_OUTPUT_TOKENS : prompt.outputTokens(),
             modelType.supportsSampling() ? prompt.temperature() : null,
-            canThink ? new ClaudeRequest.Thinking(thinks ? "adaptive" : "disabled") : null,
+            canThink ? new ClaudeRequest.Thinking(shouldThink ? "adaptive" : "disabled") : null,
             canThink ? new ClaudeRequest.OutputConfig(effort.name().toLowerCase(Locale.ROOT)) : null,
             nullIfEmpty(systemContent),
             List.of(new ClaudeRequest.Message("user", userContent))
