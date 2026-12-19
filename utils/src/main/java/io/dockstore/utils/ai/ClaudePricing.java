@@ -13,8 +13,6 @@ import io.dockstore.utils.ai.AIModel.Usage;
  */
 public record ClaudePricing(Rates rates, long longPromptThreshold, Rates longPromptRates) {
 
-    private static final double TOKENS_PER_MILLION = 1_000_000;
-
     /**
      * Creates a pricing with one rate card that applies to prompts of any length.
      */
@@ -41,15 +39,24 @@ public record ClaudePricing(Rates rates, long longPromptThreshold, Rates longPro
      */
     public double calculateCost(Usage usage) {
         Rates applicable = ratesFor(usage);
-        return (usage.uncachedInputTokens() * applicable.uncachedInput()
+        return usage.uncachedInputTokens() * applicable.uncachedInput()
             + usage.cacheWriteTokens() * applicable.cacheWrite()
             + usage.cacheReadTokens() * applicable.cacheRead()
-            + usage.outputTokens() * applicable.output()) / TOKENS_PER_MILLION;
+            + usage.outputTokens() * applicable.output();
     }
 
     /**
-     * A rate card, in USD per million tokens.
+     * A rate card, in USD per token.
      */
     public record Rates(double uncachedInput, double output, double cacheWrite, double cacheRead) {
+
+        private static final double TOKENS_PER_MILLION = 1_000_000;
+
+        /**
+         * Creates a rate card from prices in USD per million tokens, which is how prices are usually published.
+         */
+        public static Rates perMillionTokens(double uncachedInput, double output, double cacheWrite, double cacheRead) {
+            return new Rates(uncachedInput / TOKENS_PER_MILLION, output / TOKENS_PER_MILLION, cacheWrite / TOKENS_PER_MILLION, cacheRead / TOKENS_PER_MILLION);
+        }
     }
 }
