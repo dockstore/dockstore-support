@@ -50,13 +50,13 @@ public record ClaudePricing(Rates rates, long longPromptThreshold, Rates longPro
      */
     public record Rates(double uncachedInput, double output, double cacheWrite, double cacheRead) {
 
-        private static final double TOKENS_PER_MILLION = 1_000_000;
+        private static final double ONE_MILLION_TOKENS = 1_000_000;
 
         /**
          * Creates a rate card from prices in USD per million tokens, which is how prices are usually published.
          */
         public static Rates perMillionTokens(double uncachedInput, double output, double cacheWrite, double cacheRead) {
-            return new Rates(uncachedInput / TOKENS_PER_MILLION, output / TOKENS_PER_MILLION, cacheWrite / TOKENS_PER_MILLION, cacheRead / TOKENS_PER_MILLION);
+            return new Rates(uncachedInput / ONE_MILLION_TOKENS, output / ONE_MILLION_TOKENS, cacheWrite / ONE_MILLION_TOKENS, cacheRead / ONE_MILLION_TOKENS);
         }
     }
 }
