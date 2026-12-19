@@ -3,6 +3,8 @@ package io.dockstore.utils.ai;
 import com.google.gson.Gson;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
@@ -17,15 +19,23 @@ public class BedrockClaudeModel extends BaseAIModel {
     // See https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html#model-parameters-anthropic-claude-messages-request-response
     private static final String ANTHROPIC_API_VERSION = "bedrock-2023-05-31";
 
+    // Extra output tokens granted to models that think, because thinking counts against the output token limit.
+    // Without it, a prompt that allows only a few output tokens would be truncated before the model wrote any text.
+    private static final int THINKING_OUTPUT_TOKENS = 4096;
+
     private final ClaudeModelType modelType;
     private final BedrockRuntimeClient bedrockRuntimeClient;
 
     public BedrockClaudeModel(ClaudeModelType modelType) {
+        this(modelType, BedrockRuntimeClient.builder()
+                .credentialsProvider(DefaultCredentialsProvider.create())
+                .build());
+    }
+
+    BedrockClaudeModel(ClaudeModelType modelType, BedrockRuntimeClient bedrockRuntimeClient) {
         super(modelType);
         this.modelType = modelType;
-        bedrockRuntimeClient = BedrockRuntimeClient.builder()
-                .credentialsProvider(DefaultCredentialsProvider.create())
-                .build();
+        this.bedrockRuntimeClient = bedrockRuntimeClient;
     }
 
     @Override
@@ -38,33 +48,41 @@ public class BedrockClaudeModel extends BaseAIModel {
                 .modelId(this.getModelName())
         );
 
-        ClaudeResponse claudeResponse = GSON.fromJson(response.body().asUtf8String(), ClaudeResponse.class);
-
-        final String text = claudeResponse.content().get(0).text();
-        final String stopReason = claudeResponse.stopReason();
-        final boolean isTruncated = "max_tokens".equals(stopReason);
-        final long uncachedInputTokens = claudeResponse.usage().inputTokens();
-        final long cacheReadTokens = claudeResponse.usage().cacheReadTokens();
-        final long cacheWriteTokens = claudeResponse.usage().cacheWriteTokens();
-        final long inputTokens = uncachedInputTokens + cacheReadTokens + cacheWriteTokens;
-        final long outputTokens = claudeResponse.usage().outputTokens();
-        final double cost = (uncachedInputTokens * modelType.getPricePerUncachedInputToken())
-                + (cacheReadTokens * modelType.getPricePerCacheReadToken())
-                + (cacheWriteTokens * modelType.getPricePerCacheWriteToken())
-                + (outputTokens * modelType.getPricePerOutputToken());
-
-        return new Response(text, isTruncated, inputTokens, outputTokens, cost, stopReason);
+        return toResponse(GSON.fromJson(response.body().asUtf8String(), ClaudeResponse.class));
     }
 
-    // Format the request payload using the model's native structure.
+    Response toResponse(ClaudeResponse claudeResponse) {
+        final String stopReason = claudeResponse.stopReason();
+        if ("refusal".equals(stopReason)) {
+            throw new RefusalException("Model %s declined to respond".formatted(getModelName()));
+        }
+
+        // A response can contain non-text blocks, such as the thinking blocks that precede the text, so select by type rather than position.
+        final List<ClaudeResponse.Content> content = claudeResponse.content() == null ? List.of() : claudeResponse.content();
+        final String text = content.stream()
+                .filter(block -> "text".equals(block.type()) && block.text() != null)
+                .map(ClaudeResponse.Content::text)
+                .collect(Collectors.joining());
+        final boolean isTruncated = "max_tokens".equals(stopReason);
+        final ClaudeResponse.Usage claudeUsage = claudeResponse.usage();
+        final Usage usage = new Usage(claudeUsage.inputTokens(), claudeUsage.cacheWriteTokens(), claudeUsage.cacheReadTokens(), claudeUsage.outputTokens());
+
+        return new Response(text, isTruncated, usage.inputTokens(), usage.outputTokens(), calculateCost(usage), stopReason);
+    }
+
+    // Format the request payload using the model's native structure, including only the parameters that the model accepts.
     // See https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages.html#model-parameters-anthropic-claude-messages-request-response for examples
-    private String createNativeClaudeRequest(Prompt prompt) {
+    String createNativeClaudeRequest(Prompt prompt) {
         List<ClaudeRequest.Content> systemContent = toClaudeContent(prompt.systemContent());
         List<ClaudeRequest.Content> userContent = toClaudeContent(prompt.userContent());
+        final boolean thinks = modelType.usesAdaptiveThinking();
+        final Prompt.Effort effort = prompt.effort() != null ? prompt.effort() : modelType.getDefaultEffort();
         ClaudeRequest claudeRequest = new ClaudeRequest(
             ANTHROPIC_API_VERSION,
-            prompt.outputTokens(),
-            prompt.temperature(),
+            thinks ? prompt.outputTokens() + THINKING_OUTPUT_TOKENS : prompt.outputTokens(),
+            modelType.supportsSampling() ? prompt.temperature() : null,
+            thinks ? new ClaudeRequest.Thinking("adaptive") : null,
+            thinks ? new ClaudeRequest.OutputConfig(effort.name().toLowerCase(Locale.ROOT)) : null,
             nullIfEmpty(systemContent),
             List.of(new ClaudeRequest.Message("user", userContent))
         );

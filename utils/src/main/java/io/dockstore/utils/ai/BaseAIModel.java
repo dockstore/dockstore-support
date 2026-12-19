@@ -16,13 +16,8 @@ public abstract class BaseAIModel implements AIModel {
     }
 
     @Override
-    public double getPricePerInputToken() {
-        return aiModelType.getPricePerInputToken();
-    }
-
-    @Override
-    public double getPricePerOutputToken() {
-        return aiModelType.getPricePerOutputToken();
+    public double calculateCost(Usage usage) {
+        return aiModelType.calculateCost(usage);
     }
 
     @Override

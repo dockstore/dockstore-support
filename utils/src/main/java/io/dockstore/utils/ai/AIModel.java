@@ -22,16 +22,13 @@ public interface AIModel {
     String getModelName();
 
     /**
-     * Returns the cost per input token in USD.
-     * @return price per input token
+     * Calculates the cost in USD of a request with the specified usage.
+     * The cost is not necessarily linear in the number of tokens: for example, some models
+     * bill the entire request at a higher rate when the prompt exceeds a certain length.
+     * @param usage the tokens consumed by the request
+     * @return the cost in USD
      */
-    double getPricePerInputToken();
-
-    /**
-     * Returns the cost per output token in USD.
-     * @return price per output token
-     */
-    double getPricePerOutputToken();
+    double calculateCost(Usage usage);
 
     /**
      * Returns the maximum number of tokens this model can process in a single context window,
@@ -39,16 +36,6 @@ public interface AIModel {
      * @return the maximum context length in tokens
      */
     int getMaxContextLength();
-
-    /**
-     * Approximates the total cost in USD for a request.
-     * @param inputTokens the total number of input tokens used
-     * @param outputTokens the number of output tokens generated
-     * @return the approximate total cost in USD
-     */
-    default double calculatePrice(long inputTokens, long outputTokens) {
-        return (inputTokens * getPricePerInputToken()) + (outputTokens * getPricePerOutputToken());
-    }
 
     /**
      * Estimates the number of tokens in the given text.
@@ -60,6 +47,22 @@ public interface AIModel {
         // https://docs.aws.amazon.com/bedrock/latest/userguide/model-customization-prepare.html
         final int estimatedCharactersPerToken = 6;
         return prompt.length() / estimatedCharactersPerToken;
+    }
+
+    /**
+     * The tokens consumed by a request.
+     * @param uncachedInputTokens the number of input tokens that were neither read from nor written to the cache
+     * @param cacheWriteTokens the number of input tokens written to the cache
+     * @param cacheReadTokens the number of input tokens read from the cache
+     * @param outputTokens the number of output tokens generated, including any tokens the model spent thinking
+     */
+    record Usage(long uncachedInputTokens, long cacheWriteTokens, long cacheReadTokens, long outputTokens) {
+        /**
+         * Returns the total number of input tokens, cached or not.
+         */
+        public long inputTokens() {
+            return uncachedInputTokens + cacheWriteTokens + cacheReadTokens;
+        }
     }
 
     /**
@@ -79,10 +82,17 @@ public interface AIModel {
      * Use {@link #builder()} to construct instances.
      * @param systemContent content blocks providing system-level context or instructions
      * @param userContent content blocks forming the user turn
-     * @param temperature sampling temperature controlling output randomness; 0.0 produces deterministic output
-     * @param outputTokens maximum number of tokens the model may generate in its response
+     * @param temperature sampling temperature controlling output randomness; 0.0 produces deterministic output; ignored by models that do not support it
+     * @param outputTokens maximum number of tokens the model may generate in the text of its response; models that think are given additional room to do so
+     * @param effort how hard the model should work on its response, or null to use the model's default; ignored by models that do not support it
      */
-    record Prompt(List<Prompt.Content> systemContent, List<Prompt.Content> userContent, double temperature, int outputTokens) {
+    record Prompt(List<Prompt.Content> systemContent, List<Prompt.Content> userContent, double temperature, int outputTokens, Effort effort) {
+
+        /**
+         * How hard a model should work on its response.
+         * Higher levels make the model think more, which costs more and takes longer.
+         */
+        public enum Effort { LOW, MEDIUM, HIGH, XHIGH, MAX }
 
         /**
          * Creates a new {@link Builder} for constructing a {@link Prompt}.
@@ -106,6 +116,7 @@ public interface AIModel {
             private List<Content> userContent = new ArrayList<>();
             private double temperature = 0.0;
             private int outputTokens = DEFAULT_OUTPUT_TOKENS;
+            private Effort effort = null;
             private Mode mode = Mode.USER;
 
             /**
@@ -152,6 +163,7 @@ public interface AIModel {
 
             /**
              * Sets the sampling temperature.
+             * Models that do not support a sampling temperature ignore it.
              * @param temperature controls output randomness; 0.0 produces deterministic output
              * @return this builder
              */
@@ -161,8 +173,9 @@ public interface AIModel {
             }
 
             /**
-             * Sets the maximum number of tokens the model may generate in its response.
-             * @param outputTokens the token limit for the model's response
+             * Sets the maximum number of tokens the model may generate in the text of its response.
+             * Models that think before responding are given additional room to do so.
+             * @param outputTokens the token limit for the text of the model's response
              * @return this builder
              */
             public Builder outputTokens(int outputTokens) {
@@ -171,11 +184,22 @@ public interface AIModel {
             }
 
             /**
+             * Sets how hard the model should work on its response.
+             * Models that do not support effort levels ignore it.
+             * @param effort the effort level, or null to use the model's default
+             * @return this builder
+             */
+            public Builder effort(Effort effort) {
+                this.effort = effort;
+                return this;
+            }
+
+            /**
              * Builds and returns the {@link Prompt}.
              * @return a new Prompt with the configured content and parameters
              */
             public Prompt build() {
-                return new Prompt(systemContent, userContent, temperature, outputTokens);
+                return new Prompt(systemContent, userContent, temperature, outputTokens, effort);
             }
         }
 

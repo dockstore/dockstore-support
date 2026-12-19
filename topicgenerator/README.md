@@ -28,7 +28,7 @@ token: <Dockstore admin or curator token>
 
 #### AWS Bedrock
 
-By default, the program uses AWS Bedrock to invoke the Anthropic Claude 3 Haiku model to generate topics. 
+By default, the program uses AWS Bedrock to invoke the Anthropic Claude Haiku 4.5 model to generate topics. 
 AWS credentials that have permissions to use the AWS Bedrock API are required and they must have access to the Anthropic Claude models on AWS.
 There are several ways that this can be provided.
 Read [this](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html#credentials-chain) for the default credential provider chain.
@@ -62,8 +62,8 @@ Usage: <main class> [options] [command] [command options]
         Options:
           -a, --ai
             The AI model to use
-            Default: CLAUDE_3_HAIKU
-            Possible Values: [CLAUDE_3_5_SONNET, CLAUDE_3_HAIKU, GPT_4O_MINI]
+            Default: CLAUDE_4_5_HAIKU
+            Possible Values: [CLAUDE_3_5_SONNET, CLAUDE_3_HAIKU, CLAUDE_4_5_HAIKU, CLAUDE_4_6_SONNET, CLAUDE_5_5_HAIKU]
           -d, --dryRun
             Write the public Dockstore entries that are AI topic candidates to 
             a file

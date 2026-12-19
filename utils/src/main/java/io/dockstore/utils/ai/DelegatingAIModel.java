@@ -22,13 +22,8 @@ public abstract class DelegatingAIModel implements AIModel {
     }
 
     @Override
-    public double getPricePerInputToken() {
-        return delegate.getPricePerInputToken();
-    }
-
-    @Override
-    public double getPricePerOutputToken() {
-        return delegate.getPricePerOutputToken();
+    public double calculateCost(Usage usage) {
+        return delegate.calculateCost(usage);
     }
 
     @Override
