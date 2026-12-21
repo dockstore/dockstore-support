@@ -35,7 +35,7 @@ public class CategorizerCommandLineArgs {
         private List<String> ontologyJsonPaths;
 
         @Parameter(names = {"-a", "--ai"}, description = "The AI model to use", converter = AIModelTypeConverter.class)
-        private AIModelType aiModel = ClaudeModelType.CLAUDE_4_5_HAIKU;
+        private AIModelType aiModel = ClaudeModelType.CLAUDE_5_5_HAIKU;
 
         @SuppressWarnings("checkstyle:MagicNumber")
         @Parameter(names = {"--threadCount"}, description = "The number of threads to use for categorization")

@@ -31,7 +31,7 @@ public class TopicGeneratorCommandLineArgs {
         private String entriesCsvFilePath;
 
         @Parameter(names = {"-a", "--ai"}, description = "The AI model to use", converter = AIModelTypeConverter.class)
-        private AIModelType aiModel = ClaudeModelType.CLAUDE_4_5_HAIKU;
+        private AIModelType aiModel = ClaudeModelType.CLAUDE_5_5_HAIKU;
 
         @Parameter(names = {"-d", "--dryRun"}, description = "Write the public Dockstore entries that are AI topic candidates to a file")
         private boolean isDryRun = false;
