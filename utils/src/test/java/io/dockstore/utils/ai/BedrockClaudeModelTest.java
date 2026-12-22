@@ -43,7 +43,7 @@ class BedrockClaudeModelTest {
         assertFalse(request.has("temperature"));
         assertFalse(request.has("top_k"));
         assertEquals("adaptive", request.getAsJsonObject("thinking").get("type").getAsString());
-        assertEquals("low", request.getAsJsonObject("output_config").get("effort").getAsString());
+        assertEquals("medium", request.getAsJsonObject("output_config").get("effort").getAsString());
         assertTrue(request.get("max_tokens").getAsInt() > 5);
     }
 
@@ -57,7 +57,7 @@ class BedrockClaudeModelTest {
     void haiku55RequestCanDisableThinking() {
         JsonObject request = request(ClaudeModelType.CLAUDE_5_5_HAIKU, Prompt.builder().text("hi").outputTokens(5).thinking(false).build());
         assertEquals("disabled", request.getAsJsonObject("thinking").get("type").getAsString());
-        assertEquals("low", request.getAsJsonObject("output_config").get("effort").getAsString());
+        assertEquals("medium", request.getAsJsonObject("output_config").get("effort").getAsString());
         assertEquals(5, request.get("max_tokens").getAsInt());
     }
 

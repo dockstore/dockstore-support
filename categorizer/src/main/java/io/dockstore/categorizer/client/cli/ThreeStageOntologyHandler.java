@@ -129,6 +129,8 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
                 sayWordLimitAndStyle()
             ))
             .outputTokens(MAX_SUMMARIZE_TOKENS)
+            .effort(AIModel.Prompt.Effort.HIGH)
+            .thinking(true)
             .build();
     }
 
@@ -156,6 +158,8 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
                 saySelectIdsFromTheList()
             ))
             .outputTokens(MAX_CLASSIFY_TOKENS)
+            .effort(AIModel.Prompt.Effort.HIGH)
+            .thinking(true)
             .build();
     }
 
@@ -178,6 +182,8 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
                 sayOntologyNode(node)
             ))
             .outputTokens(MAX_VERIFY_TOKENS)
+            .effort(AIModel.Prompt.Effort.HIGH)
+            .thinking(true)
             .build();
     }
 

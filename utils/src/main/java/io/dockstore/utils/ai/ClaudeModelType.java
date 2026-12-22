@@ -72,9 +72,9 @@ public enum ClaudeModelType implements AIModelType {
 
     /**
      * Returns the effort level to use when the prompt does not specify one.
-     * Our prompts are simple, high-volume summarization and classification requests, for which low effort is recommended.
+     * Medium effort balances the quality of the response against its cost and latency.
      */
     public Effort getDefaultEffort() {
-        return Effort.LOW;
+        return Effort.MEDIUM;
     }
 }
