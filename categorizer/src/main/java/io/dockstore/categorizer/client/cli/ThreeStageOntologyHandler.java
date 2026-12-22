@@ -28,9 +28,9 @@ import org.slf4j.LoggerFactory;
 public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     /**
      * Suggested maximum number of tokens in the summary generated during the "summarize" step.
-     * At 1.5 tokens per word, this would accomodate slightly over 300 words.
+     * At 1.5 tokens per word, this would accomodate 500 words, leaving headroom over the 300 words requested in the prompt.
      */
-    protected static final int MAX_SUMMARIZE_TOKENS = 500;
+    protected static final int MAX_SUMMARIZE_TOKENS = 750;
     /**
      * Suggested maximum number of tokens in the list of IDs produced by the "classify" step.
      * At ten tokens per ID, this would accomodate about 20 IDs.
@@ -114,7 +114,8 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
         return AIModel.Prompt.builder()
             .system()
             .text(lines(
-                sayIdentity()
+                sayIdentity(),
+                saySummarizeContext(entryData)
             ))
             .user()
             .text(lines(
@@ -138,7 +139,8 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
         return AIModel.Prompt.builder()
             .system()
             .text(lines(
-                 sayIdentity()
+                 sayIdentity(),
+                 sayClassifyContext(entryData)
             ))
             .user()
             .text(lines(
@@ -168,7 +170,8 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
         return AIModel.Prompt.builder()
             .system()
             .text(lines(
-                sayIdentity()
+                sayIdentity(),
+                sayVerifyContext(entryData)
             ))
             .user()
             .text(lines(
@@ -212,16 +215,31 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
         return tag(rootId + "-description", summary);
     }
 
-    protected String sayAnswerYesNo() {
-        return "Answer \"yes\" or \"no\" with no other text.";
+    protected List<String> sayAnswerYesNo() {
+        return List.of(
+            "Answer \"yes\" or \"no\" with no other text.",
+            "Answer \"no\" if you are unsure."
+        );
     }
 
     protected static String sayIdentity() {
         return "You are a genomics and bioinformatics expert.";
     }
 
+    protected static String saySummarizeContext(EntryData entryData) {
+        return "You are summarizing a Dockstore %s.";
+    }
+
+    protected static String sayClassifyContext(EntryData entryData) {
+        return "You are classifying a Dockstore %s into categories.  These categories are shown on Dockstore so researchers can browse and filter to find %s. Assign a category when a researcher filtering by it would expect to find this %s.".formatted(entryData.entryType(), entryData.entryType() + "s", entryData.entryType());
+    }
+
+    protected static String sayVerifyContext(EntryData entryData) {
+        return "You are determining if a Dockstore %s fits a particular category.  A category fits when a researcher filtering by it would expect to find this %s.".formatted(entryData.entryType(), entryData.entryType());
+    }
+
     protected String sayWordLimitAndStyle() {
-        return "Respond with about 200 words.  Be terse.  Use scientific terminology.";
+        return "Respond with about 300 words.  Be terse.  Use scientific terminology.";
     }
 
     protected String sayEntryIntro(EntryData entryData) {

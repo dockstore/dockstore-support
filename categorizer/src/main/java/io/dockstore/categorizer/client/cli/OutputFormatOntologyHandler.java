@@ -13,8 +13,8 @@ public class OutputFormatOntologyHandler extends ThreeStageOntologyHandler {
     protected List<String> saySummarizeInstructions(EntryData entryData) {
         return List.of(
             "List the output file formats that the %s produces.".formatted(entryData.entryType()),
-            "Detail the format variants and format versions.",
-            "Omit input formats."
+            "Detail the format variants and format versions when available.",
+            "Omit intermediate and input formats."
         );
     }
 

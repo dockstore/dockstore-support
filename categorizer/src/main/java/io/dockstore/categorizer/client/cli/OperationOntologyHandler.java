@@ -14,7 +14,7 @@ public class OperationOntologyHandler extends ThreeStageOntologyHandler {
         String entryType = entryData.entryType();
         return List.of(
             "Describe the %s's purpose, functionality, and the operations it performs.".formatted(entryType),
-            "Omit the %s's name.".formatted(entryType)
+            "Include a description of every important step."
         );
     }
 
@@ -25,7 +25,8 @@ public class OperationOntologyHandler extends ThreeStageOntologyHandler {
             "List the operations that the %s performs.".formatted(entryType),
             "Include operations that describe the %s's purpose as a whole.".formatted(entryType),
             "Prefer operations that differentiate the %s from other %ss.".formatted(entryType, entryType),
-            "Prefer operations that are more specific."
+            "Prefer operations that are more specific.",
+            "Include an operation for every major step."
         );
     }
 

@@ -13,8 +13,8 @@ public class InputFormatOntologyHandler extends ThreeStageOntologyHandler {
     protected List<String> saySummarizeInstructions(EntryData entryData) {
         return List.of(
             "List the input file formats that the %s supports.".formatted(entryData.entryType()),
-            "Detail the format variants and format versions.",
-            "Omit output formats."
+            "Detail the format variants and format versions when available.",
+            "Omit intermediate and output formats."
         );
     }
 
