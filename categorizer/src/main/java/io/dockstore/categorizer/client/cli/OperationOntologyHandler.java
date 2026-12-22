@@ -40,9 +40,17 @@ public class OperationOntologyHandler extends ThreeStageOntologyHandler {
 
     private boolean isGenericNode(Ontology.Node node) {
         String id = node.id();
-        return node.ontology().getNodeAndAncestors(id).stream().anyMatch(ancestor -> "operation-data-handling".equals(ancestor.id()))
+        return (isNodeOrDescendantOf(node, "operation-data-handling") && !isDescendantOf(node, "operation-data-editing"))
             || "operation-read-mapping".equals(id)
             || "operation-read-pre-processing".equals(id);
+    }
+
+    private boolean isNodeOrDescendantOf(Ontology.Node node, String ancestorId) {
+        return ancestorId.equals(node.id()) || isDescendantOf(node, ancestorId);
+    }
+
+    private boolean isDescendantOf(Ontology.Node node, String ancestorId) {
+        return node.ontology().getAncestors(node.id()).stream().anyMatch(ancestor -> ancestorId.equals(ancestor.id()));
     }
 
     @Override
