@@ -14,7 +14,7 @@ public class InputFormatOntologyHandler extends ThreeStageOntologyHandler {
         return List.of(
             "List the input file formats that the %s supports.".formatted(entryData.entryType()),
             "Detail the format variants and format versions when available.",
-            "Omit intermediate and output formats."
+            "Do not describe the formats of intermediate files and outputs."
         );
     }
 

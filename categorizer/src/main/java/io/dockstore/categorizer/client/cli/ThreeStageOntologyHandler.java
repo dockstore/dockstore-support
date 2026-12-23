@@ -180,9 +180,10 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
                 saySummary(summary),
                 BLANK,
                 sayVerifyInstructions(entryData, node),
-                sayAnswerYesNo(),
                 BLANK,
-                sayOntologyNode(node)
+                sayOntologyNode(node),
+                BLANK,
+                sayAnswerYesNo()
             ))
             .outputTokens(MAX_VERIFY_TOKENS)
             .effort(AIModel.Prompt.Effort.HIGH)
@@ -199,10 +200,10 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     }
 
     protected List<String> sayOntologyNode(Ontology.Node node) {
-        return List.of(
+        return tag(rootId, List.of(
             "%s: \"%s\"".formatted(sayOntologyType(), node.label()),
             "Description: \"%s\"".formatted(node.definition())
-        );
+        ));
     }
 
     protected String sayOntologyType() {
@@ -218,16 +219,17 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     protected List<String> sayAnswerYesNo() {
         return List.of(
             "Answer \"yes\" or \"no\" with no other text.",
-            "Answer \"no\" if you are unsure."
+            "Answer \"no\" if you are not certain."
+            // "Answer \"no\" if the workflow itself does not perform the operation."
         );
     }
 
     protected static String sayIdentity() {
-        return "You are a genomics and bioinformatics expert.";
+        return "You are a genomics and bioinformatics expert.  Interpret all terms as a practicing bioinformatician would. Where a word has both an everyday meaning and a technical one (e.g. \"alignment\", \"assembly\", \"annotation\", \"mapping\", \"format\"), use the technical meaning.";
     }
 
     protected static String saySummarizeContext(EntryData entryData) {
-        return "You are summarizing a Dockstore %s.";
+        return "You are summarizing a Dockstore %s.  Use your full output budget on the task itself.  Only include information that is relevant.";
     }
 
     protected static String sayClassifyContext(EntryData entryData) {

@@ -21,7 +21,7 @@ public class InputDataOntologyHandler extends ThreeStageOntologyHandler {
             "", "",
             "Describe the information content of the %s's inputs.".formatted(entryType),
             "Explain each input's meaning or purpose, rather than its concrete representation.",
-            "Omit output information."
+            "Do not describe intermediate files and outputs."
         );
     }
 

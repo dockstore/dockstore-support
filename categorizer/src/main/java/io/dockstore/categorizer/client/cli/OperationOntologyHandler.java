@@ -24,19 +24,17 @@ public class OperationOntologyHandler extends ThreeStageOntologyHandler {
         return List.of(
             "List the operations that the %s performs.".formatted(entryType),
             "Include operations that describe the %s's purpose as a whole.".formatted(entryType),
-            "Prefer operations that differentiate the %s from other %ss.".formatted(entryType, entryType),
             "Prefer operations that are more specific.",
-            "Include an operation for every major step."
+            "Include an operation that describes every major step.",
+            "Omit operations that the %s does not perform itself.".formatted(entryType)
         );
     }
 
     @Override
     protected List<String> sayVerifyInstructions(EntryData entryData, Ontology.Node node) {
         String entryType = entryData.entryType();
-        return List.of(isGenericNode(node)
-            ? "Is the following operation the sole purpose of the %s?".formatted(entryType)
-            : "Does the %s perform the following operation, and is it the purpose or an important capability of the %s?".formatted(entryType, entryType)
-        );
+        String requirement = isGenericNode(node) ? "the sole purpose" : "the purpose or an important capability";
+        return List.of("Does the %s itself perform the following operation, and is it %s of the %s?".formatted(entryType, requirement, entryType));
     }
 
     private boolean isGenericNode(Ontology.Node node) {
