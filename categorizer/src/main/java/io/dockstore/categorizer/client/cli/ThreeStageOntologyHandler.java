@@ -4,6 +4,7 @@ import io.dockstore.categorizer.Ontology;
 import io.dockstore.utils.ai.AIModel;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -18,7 +19,7 @@ import org.slf4j.LoggerFactory;
  * <ol>
  *   <li><b>Summarize</b>: Distills the entry's type, TRS ID, descriptor content, and description
  *       into a compact summary using an AI prompt.</li>
- *   <li><b>Classify</b>: Presents the candidate ontology nodes (as a CSV of id, name, description)
+ *   <li><b>Classify</b>: Presents the candidate ontology nodes (as a CSV of id, name, description, detail-level)
  *       and the summary to the AI, which returns a list of matching node IDs.  IDs that do not
  *       correspond to any candidate node are discarded as hallucinations.</li>
  *   <li><b>Verify</b>: For each node returned by the classify step, run a yes/no AI prompt that
@@ -88,7 +89,24 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
 
     private List<Ontology.Node> filterHallucinations(List<String> ids, List<Ontology.Node> nodes) {
         Map<String, Ontology.Node> candidateIdToNode = nodes.stream().collect(Collectors.toMap(Ontology.Node::id, node -> node));
-        return ids.stream().filter(candidateIdToNode::containsKey).map(candidateIdToNode::get).toList();
+        List<Ontology.Node> matches = new ArrayList<>();
+        List<String> discardedIds = new ArrayList<>();
+        for (String id: ids) {
+            Ontology.Node node = candidateIdToNode.get(id);
+            // The AI sometimes omits the root ID prefix (for example, "variant-calling" instead of "operation-variant-calling"), so try again with the prefix.
+            if (node == null) {
+                node = candidateIdToNode.get(rootId + "-" + id);
+            }
+            if (node != null) {
+                matches.add(node);
+            } else if (!id.isEmpty()) {
+                discardedIds.add(id);
+            }
+        }
+        if (!discardedIds.isEmpty()) {
+            LOG.warn("DISCARDED {} unknown {} IDs: {}", discardedIds.size(), rootId, discardedIds);
+        }
+        return matches.stream().distinct().toList();
     }
 
     private List<Ontology.Node> verify(List<Ontology.Node> nodes, String summary, EntryData entryData, AIModel aiModel) {
@@ -233,7 +251,7 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     }
 
     protected static String sayClassifyContext(EntryData entryData) {
-        return "You are classifying a Dockstore %s into categories.  These categories are shown on Dockstore so researchers can browse and filter to find %s. Assign a category when a researcher filtering by it would expect to find this %s.".formatted(entryData.entryType(), entryData.entryType() + "s", entryData.entryType());
+        return "You are classifying a Dockstore %s into categories.  These categories are shown on Dockstore so researchers can browse and filter to find %s.  Assign a category when a researcher filtering by it would expect to find this %s.  When two categories fit and one is a subset of the other, prefer the more specific category (higher `detail-level`).".formatted(entryData.entryType(), entryData.entryType() + "s", entryData.entryType());
     }
 
     protected static String sayVerifyContext(EntryData entryData) {
@@ -268,11 +286,32 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
 
     private List<String> csv(List<Ontology.Node> nodes) {
         List<String> lines = new ArrayList<>();
-        lines.add("id,name,description");
+        lines.add("id,name,description,detail-level");
+        Map<String, Integer> idToDetailLevel = new HashMap<>();
         for (Ontology.Node node: nodes) {
-            lines.add(node.id() + "," + escapeCsv(node.label()) + "," + escapeCsv(node.definition()));
+            lines.add(node.id() + "," + escapeCsv(node.label()) + "," + escapeCsv(node.definition()) + "," + detailLevel(node, idToDetailLevel));
         }
         return lines;
+    }
+
+    /**
+     * Calculates the detail level of the specified node, which is its maximum distance from the root of the ontology DAG:
+     * the number of edges in the longest path from the node, through its ancestors, to a node that has no parents.
+     * @param idToDetailLevel cache of previously-calculated detail levels
+     */
+    private int detailLevel(Ontology.Node node, Map<String, Integer> idToDetailLevel) {
+        Integer cached = idToDetailLevel.get(node.id());
+        if (cached != null) {
+            return cached;
+        }
+        int detailLevel = 0;
+        for (Ontology.Node parent: node.ontology().getParents(node.id())) {
+            if (parent != null) {
+                detailLevel = Math.max(detailLevel, detailLevel(parent, idToDetailLevel) + 1);
+            }
+        }
+        idToDetailLevel.put(node.id(), detailLevel);
+        return detailLevel;
     }
 
     private String escapeCsv(String value) {
