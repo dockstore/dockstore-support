@@ -15,7 +15,9 @@ public class TopicOntologyHandler extends ThreeStageOntologyHandler {
         String entryType = entryData.entryType();
         return List.of(
             "Describe the %s's research field, application area, and scientific context.".formatted(entryType),
-            "Omit information about the operations that the %s performs.".formatted(entryType)
+            "Omit information about the operations that the %s performs.".formatted(entryType),
+            "Do not speculate, only make statements that are backed by evidence.",
+            "Do not include information about inputs and outputs."
         );
     }
 
@@ -24,11 +26,10 @@ public class TopicOntologyHandler extends ThreeStageOntologyHandler {
         String entryType = entryData.entryType();
         return List.of(
             "List the topics that the %s relates to.".formatted(entryType),
-            "Include topics that describe the %s's research field, application area, or scientific context.".formatted(entryType),
-            "Include topics that describe the %s's overall role.".formatted(entryType),
-            "Prefer topics that differentiate this %s from other %ss.".formatted(entryType, entryType),
-            "Prefer topics that are more specific.",
-            "List up to seven topics."
+            "- Include topics that describe the %s's research field, application area, or scientific context.".formatted(entryType),
+            "- Include topics that describe the %s's overall role.".formatted(entryType),
+            "- Prefer topics that are more specific.",
+            "- Only select topics that are supported by evidence."
         );
     }
 

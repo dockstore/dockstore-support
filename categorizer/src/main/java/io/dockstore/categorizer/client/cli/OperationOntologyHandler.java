@@ -14,7 +14,8 @@ public class OperationOntologyHandler extends ThreeStageOntologyHandler {
         String entryType = entryData.entryType();
         return List.of(
             "Describe the %s's purpose, functionality, and the operations it performs.".formatted(entryType),
-            "Include a description of every important step."
+            "Include a description of every important step.",
+            "Do not include information about inputs and outputs."
         );
     }
 
