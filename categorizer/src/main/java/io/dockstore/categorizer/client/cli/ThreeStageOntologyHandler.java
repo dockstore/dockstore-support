@@ -192,7 +192,7 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     }
 
     protected String saySelectIdsFromTheList() {
-        return "Only include %s IDs from the above CSV.".formatted(rootId.replace("-", " "));
+        return "Only include %s IDs from the above CSV, and copy each ID exactly as it appears in the first CSV column.".formatted(rootId.replace("-", " "));
     }
 
     protected String sayOneIdPerLine() {
@@ -219,7 +219,7 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     protected List<String> sayAnswerYesNo() {
         return List.of(
             "Answer \"yes\" or \"no\" with no other text.",
-            "Answer \"no\" if you are not certain."
+            "Answer \"no\" if you are not sure."
             // "Answer \"no\" if the workflow itself does not perform the operation."
         );
     }
@@ -229,7 +229,7 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     }
 
     protected static String saySummarizeContext(EntryData entryData) {
-        return "You are summarizing a Dockstore %s.  Use your full output budget on the task itself.  Only include information that is relevant.";
+        return "You are summarizing a Dockstore %s.  Use your full output budget on the specified task.  Omit irrelevant information.".formatted(entryData.entryType());
     }
 
     protected static String sayClassifyContext(EntryData entryData) {
