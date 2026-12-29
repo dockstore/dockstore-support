@@ -24,9 +24,9 @@ public class OperationOntologyHandler extends ThreeStageOntologyHandler {
         String entryType = entryData.entryType();
         return List.of(
             "List the operations that the %s performs.".formatted(entryType),
-            "- Include an operation for every important step.".formatted(entryType),
+            "- Include an operation for every important step.",
             "- Also include any operation that captures what the %s accomplishes as a whole.".formatted(entryType),
-            "- When multiple operations fit the same step, choose the most specific one.".formatted(entryType),
+            "- When multiple operations fit the same step, choose the most specific one.",
             "- Do not list operations that happen before or after the %s, in other tools or pipelines.".formatted(entryType)
         );
     }

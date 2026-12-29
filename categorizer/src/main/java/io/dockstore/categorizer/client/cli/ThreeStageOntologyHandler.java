@@ -238,7 +238,6 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
         return List.of(
             "Answer \"yes\" or \"no\" with no other text.",
             "Answer \"no\" if you are not sure."
-            // "Answer \"no\" if the workflow itself does not perform the operation."
         );
     }
 
