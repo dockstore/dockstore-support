@@ -29,18 +29,18 @@ import org.slf4j.LoggerFactory;
 public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     /**
      * Suggested maximum number of tokens in the summary generated during the "summarize" step.
-     * At 1.5 tokens per word, this would accommodate 500 words, leaving headroom over the 300 words requested in the prompt.
+     * The prompt requests about 300 words, but summaries that list many identifiers (such as workflow output names) have been observed to run to about 1,300 tokens.
      */
-    protected static final int MAX_SUMMARIZE_TOKENS = 750;
+    protected static final int MAX_SUMMARIZE_TOKENS = 1500;
     /**
      * Suggested maximum number of tokens in the list of IDs produced by the "classify" step.
-     * At ten tokens per ID, this would accommodate about 20 IDs.
+     * At ten tokens per ID, this would accommodate about 30 IDs.
      */
-    protected static final int MAX_CLASSIFY_TOKENS = 200;
+    protected static final int MAX_CLASSIFY_TOKENS = 300;
     /**
      * Suggested maximum number of tokens in the yes/no answer to the "verify" step.
      */
-    protected static final int MAX_VERIFY_TOKENS = 5;
+    protected static final int MAX_VERIFY_TOKENS = 10;
 
     private static final String BLANK = "";
     private static final Logger LOG = LoggerFactory.getLogger(ThreeStageOntologyHandler.class);
