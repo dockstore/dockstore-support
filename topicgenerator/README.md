@@ -28,7 +28,7 @@ token: <Dockstore admin or curator token>
 
 #### AWS Bedrock
 
-By default, the program uses AWS Bedrock to invoke the Anthropic Claude Haiku 5.5 model to generate topics. 
+By default, the program uses AWS Bedrock to invoke the Anthropic Claude Haiku 5.5 model to generate topics.
 AWS credentials that have permissions to use the AWS Bedrock API are required and they must have access to the Anthropic Claude models on AWS.
 There are several ways that this can be provided.
 Read [this](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html#credentials-chain) for the default credential provider chain.

@@ -29,12 +29,12 @@ import org.slf4j.LoggerFactory;
 public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     /**
      * Suggested maximum number of tokens in the summary generated during the "summarize" step.
-     * At 1.5 tokens per word, this would accomodate 500 words, leaving headroom over the 300 words requested in the prompt.
+     * At 1.5 tokens per word, this would accommodate 500 words, leaving headroom over the 300 words requested in the prompt.
      */
     protected static final int MAX_SUMMARIZE_TOKENS = 750;
     /**
      * Suggested maximum number of tokens in the list of IDs produced by the "classify" step.
-     * At ten tokens per ID, this would accomodate about 20 IDs.
+     * At ten tokens per ID, this would accommodate about 20 IDs.
      */
     protected static final int MAX_CLASSIFY_TOKENS = 200;
     /**
@@ -242,7 +242,7 @@ public abstract class ThreeStageOntologyHandler implements OntologyHandler {
     }
 
     protected static String sayIdentity() {
-        return "You are a genomics and bioinformatics expert.  Interpret all terms as a practicing bioinformatician would. Where a word has both an everyday meaning and a technical one (e.g. \"alignment\", \"assembly\", \"annotation\", \"mapping\", \"format\"), use the technical meaning.";
+        return "You are a genomics and bioinformatics expert.  Interpret all terms as a practicing bioinformatician would.  Where a word has both an everyday meaning and a technical one (e.g. \"alignment\", \"assembly\", \"annotation\", \"mapping\", \"format\"), use the technical meaning.";
     }
 
     protected static String saySummarizeContext(EntryData entryData) {
