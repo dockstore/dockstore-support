@@ -192,11 +192,11 @@ public class TopicGeneratorClient {
                 // Generate topic using AI model
                 try {
                     String prompt = "Summarize the " + entryType
-                            + " in one sentence that starts with a present tense verb in the <summary> tags. Use a maximum of 150 characters.\n<content>"
+                            + " in one sentence that starts with a present tense verb in the <summary> tags. Use a maximum of 150 characters.  Dockstore will display this summary along with the " + entryType + " in search results, and researchers will skim it to decide if the " + entryType + " meets their needs.  A good summary explains the " + entryType + "'s main purpose, what analysis is done, and the important input and output data, in the terms that a bioinformatics professional would use.\n<content>"
                             + descriptorFile.getContent() + "</content>";
                     final double temperature = 0.5; // The amount of randomness injected into the response. Ranges from 0 to 1. Pick 0.5 as the middle ground between predictability and creativity.
                     final int outputTokens = 100; // One token is roughly 4 characters. Using 100 tokens because setting it too low might truncate the response.
-                    AIModel.Response response = aiModel.submitPrompt(AIModel.Prompt.builder().text(prompt).temperature(temperature).outputTokens(outputTokens).effort(AIModel.Prompt.Effort.HIGH).thinking(true).build());
+                    AIModel.Response response = aiModel.submitPrompt(AIModel.Prompt.builder().text(prompt).temperature(temperature).outputTokens(outputTokens).effort(AIModel.Prompt.Effort.MEDIUM).thinking(true).build());
                     String cleanedResponse = removeSummaryTagsFromTopic(response.text());
                     response = new AIModel.Response(cleanedResponse, response.isTruncated(), response.inputTokens(), response.outputTokens(), response.cost(), response.stopReason());
                     boolean isCensoredTopic = isSuspiciousTopic(response.text());
