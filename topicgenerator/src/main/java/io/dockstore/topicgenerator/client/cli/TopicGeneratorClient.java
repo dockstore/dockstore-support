@@ -197,7 +197,7 @@ public class TopicGeneratorClient {
                     final double temperature = 0.5; // The amount of randomness injected into the response. Ranges from 0 to 1. Pick 0.5 as the middle ground between predictability and creativity.
                     final int outputTokens = 100; // One token is roughly 4 characters. Using 100 tokens because setting it too low might truncate the response.
                     AIModel.Response response = aiModel.submitPrompt(AIModel.Prompt.builder().text(prompt).temperature(temperature).outputTokens(outputTokens).effort(AIModel.Prompt.Effort.MEDIUM).thinking(true).build());
-                    String cleanedResponse = removeSummaryTagsFromTopic(response.text());
+                    String cleanedResponse = extractSummaryFromTopic(response.text());
                     response = new AIModel.Response(cleanedResponse, response.isTruncated(), response.inputTokens(), response.outputTokens(), response.cost(), response.stopReason());
                     boolean isCensoredTopic = isSuspiciousTopic(response.text());
                     if (isCensoredTopic) {
@@ -416,9 +416,16 @@ public class TopicGeneratorClient {
         return false;
     }
 
-    public static String removeSummaryTagsFromTopic(String aiTopic) {
-        String cleanedTopic = Strings.CI.removeStart(aiTopic, "<summary>");
-        return Strings.CI.removeEnd(cleanedTopic, "</summary>").trim();
+    /**
+     * Extracts the text between the first pair of summary tags, discarding anything the model wrote before or after them.
+     * If the opening tag is missing, the text starts at the beginning of the response, and if the closing tag is missing, it runs to the end.
+     */
+    public static String extractSummaryFromTopic(String aiTopic) {
+        final String openingTag = "<summary>";
+        final int openingTagIndex = Strings.CI.indexOf(aiTopic, openingTag);
+        final String afterOpeningTag = openingTagIndex >= 0 ? aiTopic.substring(openingTagIndex + openingTag.length()) : aiTopic;
+        final int closingTagIndex = Strings.CI.indexOf(afterOpeningTag, "</summary>");
+        return (closingTagIndex >= 0 ? afterOpeningTag.substring(0, closingTagIndex) : afterOpeningTag).trim();
     }
 
     public record TrsIdAndVersionId(String trsId, String versionId) {
